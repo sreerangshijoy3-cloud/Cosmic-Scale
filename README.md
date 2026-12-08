@@ -1,12 +1,11 @@
-# Universal Unit Converter
+# cosmic Universal Unit Converter
 
-A simple, lightweight web application that converts any measurement into multiple equivalent units at the same time. Built using plain HTML, CSS, and JavaScript with no external libraries or frameworks.
+A simple, lightweight web application that converts any measurement into multiple equivalent units at the same time. Built using plain HTML, CSS, and JavaScript.
 
 ## Features
 
-- **Real-Time Conversion:** Results update instantly as you type a number or change the unit.
 - **Multiple Categories:** Supports **Length**, **Weight**, **Temperature**, and **Time**.
-- **All-in-One View:** Displays every equivalent unit in the selected category at once (e.g., typing `1 cm` simultaneously shows millimeters, meters, kilometers, inches, and feet).
+- **All-in-One View:** Displays every equivalent unit in the selected category at once 
 - **Zero Dependencies:** Runs directly in any web browser offline without needing internet access or external packages.
 
 ## How It Works
