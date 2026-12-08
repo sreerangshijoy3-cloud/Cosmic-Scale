@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cosmic scale unit Converter</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f0f2f5;
+            color: #222222;
+            padding: 30px 15px;
+        }
+
+        /* Main centered card */
+        .container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 16px;
+            color: #111111;
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 4px;
+            font-size: 14px;
+            background-color: #e5e7eb;
+            color: #333333;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .tab-btn:hover {
+            background-color: #d1d5db;
+        }
+
+        .tab-btn.active {
+            background-color: #007bff;
+            color: #ffffff;
+            border-color: #007bff;
+            font-weight: bold;
+        }
+
+        /* Input and dropdown row */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="number"],
+        select {
+            width: 50%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #bbbbbb;
+            border-radius: 4px;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .results-title {
+            font-size: 13px;
+            color: #666666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        ul {
+            list-style-type: none;
+            border-top: 1px solid #eeeeee;
+        }
+
+        li {
+            padding: 11px 6px;
+            border-bottom: 1px solid #eeeeee;
+            font-size: 16px;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>cosmic scale unit Converter</h1>
+
+        <!-- Category Buttons -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="changeCategory('length', this)">Length</button>
+            <button class="tab-btn" onclick="changeCategory('weight', this)">Weight</button>
+            <button class="tab-btn" onclick="changeCategory('temp', this)">Temp</button>
+            <button class="tab-btn" onclick="changeCategory('time', this)">Time</button>
+        </div>
+
+        <!-- Number Input and Unit Dropdown -->
+        <div class="input-group">
+            <input type="number" id="userInput" value="1" oninput="updateResults()" placeholder="Enter value">
+            <select id="unitSelect" onchange="updateResults()"></select>
+        </div>
+
+        <!-- Conversion Output -->
+        <div class="results-title">All Equivalents</div>
+        <ul id="resultList"></ul>
+    </div>
+
+    <script>
+
+        const unitsData = {
+            length: {
+                mm: 0.001,
+                cm: 0.01,
+                m: 1,
+                km: 1000,
+                inch: 0.0254,
+                foot: 0.3048
+            },
+            weight: {
+                mg: 0.000001,
+                g: 0.001,
+                kg: 1,
+                pound: 0.453592
+            },
+            time: {
+                Seconds: 1,
+                Minutes: 60,
+                Hours: 3600,
+                Days: 86400
+            },
+            temp: ["Celsius", "Fahrenheit", "Kelvin"]
+        };
+
+        let currentCategory = "length";
+
+        function changeCategory(category, clickedButton) {
+            currentCategory = category;
+
+            const allButtons = document.querySelectorAll(".tab-btn");
+            allButtons.forEach(btn => btn.classList.remove("active"));
+            clickedButton.classList.add("active");
+
+            populateDropdown();
+            updateResults();
+        }
+
+        function populateDropdown() {
+            const select = document.getElementById("unitSelect");
+            select.innerHTML = "";
+
+            const unitNames = currentCategory === "temp"
+                ? unitsData.temp
+                : Object.keys(unitsData[currentCategory]);
+
+            unitNames.forEach(unit => {
+                const option = document.createElement("option");
+                option.value = unit;
+                option.textContent = unit;
+                select.appendChild(option);
+            });
+
+            if (currentCategory === "length") {
+                select.value = "cm";
+            }
+        }
+
+        function updateResults() {
+            const inputVal = parseFloat(document.getElementById("userInput").value);
+            const fromUnit = document.getElementById("unitSelect").value;
+            const list = document.getElementById("resultList");
+
+            list.innerHTML = "";
+
+            if (isNaN(inputVal)) {
+                return;
+            }
+
+            if (currentCategory === "temp") {
+                unitsData.temp.forEach(toUnit => {
+                    if (toUnit === fromUnit) return;
+
+                    let converted = convertTemperature(inputVal, fromUnit, toUnit);
+                    addResultLine(inputVal, fromUnit, converted, toUnit);
+                });
+            } else {
+                const rates = unitsData[currentCategory];
+                const valueInBase = inputVal * rates[fromUnit];
+
+                for (let toUnit in rates) {
+                    if (toUnit === fromUnit) continue;
+
+                    const converted = valueInBase / rates[toUnit];
+                    addResultLine(inputVal, fromUnit, converted, toUnit);
+                }
+            }
+        }
+
+        function convertTemperature(value, from, to) {
+            let celsius;
+
+            if (from === "Celsius") celsius = value;
+            else if (from === "Fahrenheit") celsius = (value - 32) * 5 / 9;
+            else if (from === "Kelvin") celsius = value - 273.15;
+
+            if (to === "Celsius") return celsius;
+            if (to === "Fahrenheit") return (celsius * 9 / 5) + 32;
+            if (to === "Kelvin") return celsius + 273.15;
+        }
+
+        function addResultLine(inputVal, fromUnit, resultVal, toUnit) {
+            const list = document.getElementById("resultList");
+            const li = document.createElement("li");
+
+            const cleanResult = Number(resultVal.toFixed(4));
+
+            li.innerHTML = `${inputVal} ${fromUnit} = <span class="result-value">${cleanResult}</span> ${toUnit}`;
+            list.appendChild(li);
+        }
+
+        populateDropdown();
+        updateResults();
+    </script>
+
+</body>
+</html>
